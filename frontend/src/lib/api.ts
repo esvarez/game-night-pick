@@ -1,63 +1,22 @@
-import type { Game } from '@game-night-pick/shared';
+import type { ApiClientOptions, Game, TokenProvider } from '@game-night-pick/shared';
+import { createApiClient as createSharedApiClient } from '@game-night-pick/shared';
 
 import { env } from './env';
 
-/** Returns the access token for the signed-in user, or `null` when signed out. */
-export type TokenProvider = () => string | null | Promise<string | null>;
+export { ApiError } from '@game-night-pick/shared';
+export type { TokenProvider } from '@game-night-pick/shared';
 
-export class ApiError extends Error {
-  override name = 'ApiError';
-
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-export interface ApiClientOptions {
-  baseUrl: string;
-  getToken?: TokenProvider;
-  fetch?: typeof globalThis.fetch;
-}
-
-export function createApiClient({ baseUrl, getToken, fetch = globalThis.fetch }: ApiClientOptions) {
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const headers = new Headers({ Accept: 'application/json' });
-    const token = await getToken?.();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    if (body !== undefined) headers.set('Content-Type', 'application/json');
-
-    const init: RequestInit = { method, headers };
-    if (body !== undefined) init.body = JSON.stringify(body);
-    const response = await fetch(`${baseUrl}${path}`, init);
-
-    if (!response.ok) {
-      throw new ApiError(response.status, await errorMessage(response));
-    }
-    return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
-  }
-
+/** The shared API client plus the web shell's own endpoints. */
+export function createApiClient(options: ApiClientOptions) {
+  const client = createSharedApiClient(options);
   return {
-    request,
-    health: () => request<{ status: 'ok' }>('GET', '/health'),
+    ...client,
     /** The signed-in user's collection. */
-    listGames: () => request<Game[]>('GET', '/games'),
+    listGames: () => client.request<Game[]>('GET', '/games'),
   };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
-
-async function errorMessage(response: Response): Promise<string> {
-  try {
-    const data = (await response.json()) as { message?: unknown };
-    if (typeof data.message === 'string') return data.message;
-  } catch {
-    // The body isn't JSON; fall back to the status text.
-  }
-  return response.statusText || `Request failed with status ${String(response.status)}`;
-}
 
 let tokenProvider: TokenProvider = () => null;
 

@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@game-night-pick/shared": "*",
+    "@tanstack/react-query": "^5.108.9",
     "drizzle-orm": "^0.45.4",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
