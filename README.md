@@ -42,7 +42,7 @@ Run from the repository root:
 
 ## Backend
 
-The backend is an AWS SAM application in `backend/`: an HTTP API (API Gateway) in front of TypeScript Lambda functions, plus the single DynamoDB table described in [docs/data-model.md](docs/data-model.md).
+The backend is an AWS SAM application in `backend/`: an HTTP API (API Gateway) in front of TypeScript Lambda functions, plus a DynamoDB table from the earlier multi-user design. The app now keeps its data on the phone ([docs/data-model.md](docs/data-model.md)), and #61 trims the backend to a BGG proxy.
 
 ### Prerequisites
 
@@ -136,6 +136,7 @@ Layout:
 - Styling uses [NativeWind](https://www.nativewind.dev) 4, so components take Tailwind classes in `className`, including `dark:` variants, which follow the phone's light or dark setting. NativeWind 4 runs on Tailwind CSS 3 (`mobile/tailwind.config.js`), while the web app uses Tailwind 4; NativeWind's Tailwind 4 version (v5) is still a release candidate.
 - Tests use Jest with the `jest-expo` preset and React Native Testing Library (`npm test -w @game-night-pick/mobile`). Import `describe`, `it` and `expect` from `@jest/globals`. Keep test files out of `src/app/`, because every file there becomes a route.
 - `npm run bundle -w @game-night-pick/mobile` bundles the app for both platforms into `mobile/dist/` (git-ignored), the quickest way to check that every import resolves.
+- `src/db/` holds the on-device SQLite database: the Drizzle schema, the repository functions screens call, and `DatabaseGate`, which runs migrations on start. The tables and the reasons behind them are in [docs/data-model.md](docs/data-model.md). After changing the schema, run `npm run db:generate -w @game-night-pick/mobile` and commit the new migration in `mobile/drizzle/`.
 - Import app code with the `@/` alias for `mobile/src/`, for example `import { PagePlaceholder } from '@/components/PagePlaceholder'`.
 
 React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
@@ -156,14 +157,14 @@ import { DEFAULT_ELO } from '@game-night-pick/shared';
 import type { Game } from '@game-night-pick/shared';
 ```
 
-The data model is multi-user:
+The main types:
 
-- `CatalogGame`: data pulled from BGG, stored once per game and shared by every user who owns it.
-- `UserGame`: a user's personal data for a game (`elo`, `duelCount`, `notes`, optional `stars`).
-- `Game`: `CatalogGame & UserGame`, the shape the API returns for a game in a user's collection.
+- `CatalogGame`: data pulled from BGG for a game.
+- `UserGame`: your personal data for a game (`elo`, `duelCount`, `notes`, optional `stars`).
+- `Game`: `CatalogGame & UserGame`, one game in the collection. The app stores it as one row in SQLite.
 - `Duel`: a 1v1 result with the ratings before and after, so the last duel can be undone.
-- `UserProfile`: per-user settings such as the linked BGG username.
+- `UserProfile`: from the earlier multi-user design; the app keeps settings such as the BGG username in its `settings` table instead.
 
-The package exports its TypeScript source directly (`"exports": "./src/index.ts"`), so there is no build step; Vite and esbuild compile it as part of the consuming app.
+The package exports its TypeScript source directly (`"exports": "./src/index.ts"`), so there is no build step; Vite, Metro and esbuild compile it as part of the consuming app.
 
 To add a dependency on it from a new workspace, add `"@game-night-pick/shared": "*"` to that workspace's `dependencies` and run `npm install`.
