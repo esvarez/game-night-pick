@@ -11,6 +11,7 @@ This is an npm workspaces monorepo:
 | `shared/`   | `@game-night-pick/shared`   | Types and constants used by both the frontend and the backend |
 | `backend/`  | `@game-night-pick/backend`  | API Gateway + Lambda (TypeScript), deployed with AWS SAM      |
 | `frontend/` | `@game-night-pick/frontend` | React + Vite + Tailwind single-page app                       |
+| `mobile/`   | `@game-night-pick/mobile`   | Expo (React Native) app for iOS and Android                   |
 
 ## Requirements
 
@@ -30,6 +31,7 @@ Run from the repository root:
 
 | Script                 | What it does                                |
 | ---------------------- | ------------------------------------------- |
+| `npm run mobile`       | Start the Expo dev server for the app       |
 | `npm run lint`         | Lint every package with ESLint              |
 | `npm run lint:fix`     | Lint and apply automatic fixes              |
 | `npm run format`       | Format every file with Prettier             |
@@ -112,6 +114,22 @@ Layout:
 - `src/lib/api.ts` is the typed API client. It reads `VITE_API_URL` and sends `Authorization: Bearer <token>` once sign-in (#37) calls `setTokenProvider`. Failed requests throw an `ApiError` carrying the HTTP status. Add one method per endpoint as its feature is built, using the types from `@game-night-pick/shared`.
 - `src/lib/queryClient.ts` configures TanStack Query. It doesn't retry 4xx errors, which would only repeat the same failure.
 - Tests use Vitest, jsdom and Testing Library (`npm test -w @game-night-pick/frontend`).
+
+## Mobile app
+
+The app in `mobile/` is an [Expo](https://docs.expo.dev) (React Native) app on Expo SDK 58, written in TypeScript. It stores everything on the phone; the server is only needed to look games up on BGG.
+
+```sh
+npm install        # at the root; sets up every workspace, mobile included
+npm run mobile     # starts the Expo dev server and prints a QR code
+```
+
+- App id `dev.ericksuarez.gamenightpick` (iOS bundle id and Android package) and URL scheme `gamenightpick`, set in `mobile/app.json`. The app id can't change after the first store upload.
+- `ios/` and `android/` are generated from `app.json` when a native build runs (Continuous Native Generation), so they are git-ignored. Configure native behavior in `app.json` and config plugins, never in those folders.
+- Add packages with `npx expo install <package>` from `mobile/`, so they get the version that matches the Expo SDK.
+- Metro resolves `@game-night-pick/shared` from the workspace like any other package; Expo configures Metro for npm workspaces automatically.
+
+React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
 
 ## Continuous integration
 

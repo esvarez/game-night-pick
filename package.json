@@ -9,10 +9,12 @@
   "workspaces": [
     "shared",
     "backend",
-    "frontend"
+    "frontend",
+    "mobile"
   ],
   "scripts": {
     "dev": "npm run dev -w @game-night-pick/frontend",
+    "mobile": "npm run start -w @game-night-pick/mobile",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
