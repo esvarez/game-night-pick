@@ -142,6 +142,38 @@ Layout:
 
 React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
 
+### Running the app on a phone
+
+There are two ways. Both need the phone and the computer on the same network, since the phone loads the JavaScript from the dev server.
+
+**Expo Go (no build, no accounts):** install Expo Go from the App Store or Google Play, run `npm run mobile`, press `s` to switch the dev server to Expo Go if it says "development build", and scan the QR code. Every native module the app uses so far is included in Expo Go, so this is the quickest way to try a change.
+
+**Development build (your own app on the phone):** a build of Game Night Pick with `expo-dev-client`, made in the cloud by [EAS Build](https://docs.expo.dev/develop/development-builds/introduction/). It's what you'll need once the app uses a native module Expo Go doesn't have, and it runs closer to the store build. The profiles are in `mobile/eas.json`:
+
+| Profile                 | Builds                                                      |
+| ----------------------- | ----------------------------------------------------------- |
+| `development`           | An Android APK, or an iPhone build installed through a link |
+| `development-simulator` | An iOS Simulator build, for a Mac with Xcode                |
+
+One-time setup, from `mobile/`:
+
+```sh
+npx eas-cli@latest login      # an Expo account (free)
+npx eas-cli@latest init       # links the app to an EAS project; commit the projectId it adds to app.json
+```
+
+Then build and install:
+
+```sh
+npx eas-cli@latest build --profile development --platform android            # open the link on the phone to install the APK
+npx eas-cli@latest build --profile development-simulator --platform ios      # iOS Simulator on a Mac
+npx eas-cli@latest device:create && npx eas-cli@latest build --profile development --platform ios   # a real iPhone
+```
+
+A real iPhone needs a paid Apple Developer Program membership and the phone registered with `device:create`; until then, use the simulator or Expo Go. Android needs no developer account for an APK.
+
+Rebuild only when native code changes (a new native module or a change to `app.json` plugins). For everything else, run `npm run mobile`, open the dev build and pick the dev server; code changes reload on the phone.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
