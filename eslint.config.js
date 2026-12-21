@@ -35,7 +35,8 @@ export default tseslint.config(
   {
     // Expo and Metro load these config files as CommonJS.
     files: ['mobile/*.js'],
-    languageOptions: { sourceType: 'commonjs' },
+    languageOptions: { sourceType: 'commonjs', globals: { __dirname: 'readonly' } },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   prettier,
 );

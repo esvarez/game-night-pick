@@ -129,6 +129,13 @@ npm run mobile     # starts the Expo dev server and prints a QR code
 - Add packages with `npx expo install <package>` from `mobile/`, so they get the version that matches the Expo SDK.
 - Metro resolves `@game-night-pick/shared` from the workspace like any other package; Expo configures Metro for npm workspaces automatically.
 
+Layout:
+
+- `src/app/` holds the screens, one file per route ([Expo Router](https://docs.expo.dev/router/introduction/)). `(tabs)/` has the four tabs: Collection, Duel, Ranking and Stats. `add-game.tsx` opens as a modal from the + button on Collection, and `game/[id].tsx` is the game detail. Each screen is a placeholder that names the issue that builds it.
+- `src/components/` holds shared components; keep non-route code out of `src/app/`.
+- Styling uses [NativeWind](https://www.nativewind.dev) 4, so components take Tailwind classes in `className`, including `dark:` variants, which follow the phone's light or dark setting. NativeWind 4 runs on Tailwind CSS 3 (`mobile/tailwind.config.js`), while the web app uses Tailwind 4; NativeWind's Tailwind 4 version (v5) is still a release candidate.
+- Import app code with the `@/` alias for `mobile/src/`, for example `import { PagePlaceholder } from '@/components/PagePlaceholder'`.
+
 React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
 
 ## Continuous integration
