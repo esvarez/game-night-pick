@@ -4,6 +4,8 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
+import { DatabaseGate } from '@/db/DatabaseGate';
+
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
@@ -16,11 +18,13 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="add-game" options={{ title: 'Add game', presentation: 'modal' }} />
-        <Stack.Screen name="game/[id]" options={{ title: 'Game' }} />
-      </Stack>
+      <DatabaseGate>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="add-game" options={{ title: 'Add game', presentation: 'modal' }} />
+          <Stack.Screen name="game/[id]" options={{ title: 'Game' }} />
+        </Stack>
+      </DatabaseGate>
       <StatusBar style="auto" />
     </ThemeProvider>
   );
