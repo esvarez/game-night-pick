@@ -1,5 +1,5 @@
 {
-  "name": "@tinder-bgg/backend",
+  "name": "@game-night-pick/backend",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "local": "sam build && sam local start-api"
   },
   "devDependencies": {
-    "@tinder-bgg/shared": "*",
+    "@game-night-pick/shared": "*",
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^22.20.5",
     "esbuild": "^0.28.2",

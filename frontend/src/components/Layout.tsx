@@ -13,7 +13,7 @@ export function Layout() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="text-lg font-semibold">Tinder BGG</span>
+          <span className="text-lg font-semibold">Game Night Pick</span>
           <nav aria-label="Main" className="flex flex-wrap gap-1">
             {links.map(({ to, label, end }) => (
               <NavLink

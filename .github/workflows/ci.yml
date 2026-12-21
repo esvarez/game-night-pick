@@ -40,7 +40,7 @@ jobs:
         run: npm test
 
       - name: Build frontend
-        run: npm run build -w @tinder-bgg/frontend
+        run: npm run build -w @game-night-pick/frontend
 
   sam-validate:
     name: Validate SAM template
@@ -68,4 +68,4 @@ jobs:
 
       # Runs through npm so esbuild from node_modules is on the PATH.
       - name: sam build
-        run: npm run build -w @tinder-bgg/backend
+        run: npm run build -w @game-night-pick/backend

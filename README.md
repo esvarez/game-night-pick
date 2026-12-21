@@ -1,4 +1,4 @@
-# tinder-bgg
+# Game Night Pick
 
 Rank your board game collection with 1v1 duels. Game data (players, play time, weight, categories) comes from the [BoardGameGeek](https://boardgamegeek.com) XML API, and each user's ranking is built from their duel results using Elo ratings.
 
@@ -6,11 +6,11 @@ Rank your board game collection with 1v1 duels. Game data (players, play time, w
 
 This is an npm workspaces monorepo:
 
-| Path        | Package                | Purpose                                                       |
-| ----------- | ---------------------- | ------------------------------------------------------------- |
-| `shared/`   | `@tinder-bgg/shared`   | Types and constants used by both the frontend and the backend |
-| `backend/`  | `@tinder-bgg/backend`  | API Gateway + Lambda (TypeScript), deployed with AWS SAM      |
-| `frontend/` | `@tinder-bgg/frontend` | React + Vite + Tailwind single-page app                       |
+| Path        | Package                     | Purpose                                                       |
+| ----------- | --------------------------- | ------------------------------------------------------------- |
+| `shared/`   | `@game-night-pick/shared`   | Types and constants used by both the frontend and the backend |
+| `backend/`  | `@game-night-pick/backend`  | API Gateway + Lambda (TypeScript), deployed with AWS SAM      |
+| `frontend/` | `@game-night-pick/frontend` | React + Vite + Tailwind single-page app                       |
 
 ## Requirements
 
@@ -53,7 +53,7 @@ The backend is an AWS SAM application in `backend/`: an HTTP API (API Gateway) i
 Run SAM through the npm scripts. They put `esbuild` from `node_modules` on the `PATH`, which SAM needs to bundle the functions.
 
 ```sh
-npm run build -w @tinder-bgg/backend      # sam build
+npm run build -w @game-night-pick/backend      # sam build
 cd backend && sam deploy --guided         # first deploy; saves answers to samconfig.toml
 cd backend && sam deploy                  # later deploys
 ```
@@ -73,7 +73,7 @@ The DynamoDB table has `DeletionPolicy: Retain`, so deleting the stack does not 
 ### Run locally
 
 ```sh
-npm run local -w @tinder-bgg/backend      # sam build && sam local start-api
+npm run local -w @game-night-pick/backend      # sam build && sam local start-api
 curl http://127.0.0.1:3000/health
 ```
 
@@ -85,7 +85,7 @@ curl http://127.0.0.1:3000/health
 2. Add an `AWS::Serverless::Function` to `backend/template.yaml`, copying `HealthFunction` and changing `EntryPoints`, `Handler` and the event.
 3. Give it only the access it needs, for example `DynamoDBReadPolicy` or `DynamoDBCrudPolicy` on `!Ref Table`. Do not use broad policies.
 
-Functions set `CodeUri: src/` so that SAM skips `npm install` and esbuild bundles everything, including `@tinder-bgg/shared`, straight from the workspace.
+Functions set `CodeUri: src/` so that SAM skips `npm install` and esbuild bundles everything, including `@game-night-pick/shared`, straight from the workspace.
 
 ## Frontend
 
@@ -94,7 +94,7 @@ The frontend in `frontend/` is a React 19 single-page app built with Vite, TypeS
 ```sh
 cp frontend/.env.example frontend/.env.local   # then edit it
 npm run dev                                    # http://localhost:5173
-npm run build -w @tinder-bgg/frontend          # production build in frontend/dist
+npm run build -w @game-night-pick/frontend          # production build in frontend/dist
 ```
 
 Configuration comes from `VITE_*` variables (Vite exposes nothing else to the browser). Put them in `frontend/.env.local`, which is git-ignored:
@@ -109,9 +109,9 @@ Configuration comes from `VITE_*` variables (Vite exposes nothing else to the br
 Layout:
 
 - `src/App.tsx` defines the routes: `/` (Collection), `/add`, `/duel`, `/ranking`, `/stats`, and `/login` without the navigation. The pages are placeholders; each one names the issue that builds it.
-- `src/lib/api.ts` is the typed API client. It reads `VITE_API_URL` and sends `Authorization: Bearer <token>` once sign-in (#37) calls `setTokenProvider`. Failed requests throw an `ApiError` carrying the HTTP status. Add one method per endpoint as its feature is built, using the types from `@tinder-bgg/shared`.
+- `src/lib/api.ts` is the typed API client. It reads `VITE_API_URL` and sends `Authorization: Bearer <token>` once sign-in (#37) calls `setTokenProvider`. Failed requests throw an `ApiError` carrying the HTTP status. Add one method per endpoint as its feature is built, using the types from `@game-night-pick/shared`.
 - `src/lib/queryClient.ts` configures TanStack Query. It doesn't retry 4xx errors, which would only repeat the same failure.
-- Tests use Vitest, jsdom and Testing Library (`npm test -w @tinder-bgg/frontend`).
+- Tests use Vitest, jsdom and Testing Library (`npm test -w @game-night-pick/frontend`).
 
 ## Continuous integration
 
@@ -122,11 +122,11 @@ Layout:
 
 ## Shared types
 
-Import shared types from `@tinder-bgg/shared` in any workspace:
+Import shared types from `@game-night-pick/shared` in any workspace:
 
 ```ts
-import { DEFAULT_ELO } from '@tinder-bgg/shared';
-import type { Game } from '@tinder-bgg/shared';
+import { DEFAULT_ELO } from '@game-night-pick/shared';
+import type { Game } from '@game-night-pick/shared';
 ```
 
 The data model is multi-user:
@@ -139,4 +139,4 @@ The data model is multi-user:
 
 The package exports its TypeScript source directly (`"exports": "./src/index.ts"`), so there is no build step; Vite and esbuild compile it as part of the consuming app.
 
-To add a dependency on it from a new workspace, add `"@tinder-bgg/shared": "*"` to that workspace's `dependencies` and run `npm install`.
+To add a dependency on it from a new workspace, add `"@game-night-pick/shared": "*"` to that workspace's `dependencies` and run `npm install`.

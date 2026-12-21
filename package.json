@@ -1,5 +1,5 @@
 {
-  "name": "tinder-bgg",
+  "name": "game-night-pick",
   "private": true,
   "type": "module",
   "description": "Rank your board game collection with 1v1 duels, using data from BoardGameGeek.",
@@ -12,7 +12,7 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "npm run dev -w @tinder-bgg/frontend",
+    "dev": "npm run dev -w @game-night-pick/frontend",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",

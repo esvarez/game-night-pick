@@ -1,4 +1,4 @@
-import type { Game } from '@tinder-bgg/shared';
+import type { Game } from '@game-night-pick/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiError, createApiClient } from './api';

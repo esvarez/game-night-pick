@@ -1,4 +1,4 @@
-import type { BggId, UserId } from '@tinder-bgg/shared';
+import type { BggId, UserId } from '@game-night-pick/shared';
 
 /**
  * Builders for every DynamoDB key in the table. Handlers must build keys only
