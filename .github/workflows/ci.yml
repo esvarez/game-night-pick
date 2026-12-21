@@ -42,6 +42,16 @@ jobs:
       - name: Build frontend
         run: npm run build -w @game-night-pick/frontend
 
+      # Bundles the JavaScript for both platforms, which catches imports Metro can't resolve.
+      - name: Bundle mobile app
+        run: npm run bundle -w @game-night-pick/mobile
+
+      # Compares the app's packages with the Expo SDK. Report only: some checks call Expo's servers.
+      - name: Expo doctor
+        working-directory: mobile
+        continue-on-error: true
+        run: npx expo-doctor
+
   sam-validate:
     name: Validate SAM template
     runs-on: ubuntu-latest
