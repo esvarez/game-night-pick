@@ -111,8 +111,8 @@ Configuration comes from `VITE_*` variables (Vite exposes nothing else to the br
 Layout:
 
 - `src/App.tsx` defines the routes: `/` (Collection), `/add`, `/duel`, `/ranking`, `/stats`, and `/login` without the navigation. The pages are placeholders; each one names the issue that builds it.
-- `src/lib/api.ts` is the typed API client. It reads `VITE_API_URL` and sends `Authorization: Bearer <token>` once sign-in (#37) calls `setTokenProvider`. Failed requests throw an `ApiError` carrying the HTTP status. Add one method per endpoint as its feature is built, using the types from `@game-night-pick/shared`.
-- `src/lib/queryClient.ts` configures TanStack Query. It doesn't retry 4xx errors, which would only repeat the same failure.
+- `src/lib/api.ts` wraps the shared API client from `@game-night-pick/shared` and adds the web shell's own endpoints. It reads `VITE_API_URL` and sends `Authorization: Bearer <token>` once sign-in (#37) calls `setTokenProvider`. Failed requests throw an `ApiError` carrying the HTTP status. Add one method per endpoint as its feature is built, using the types from `@game-night-pick/shared`.
+- `src/lib/queryClient.ts` configures TanStack Query with the shared retry rule: it doesn't retry 4xx errors, which would only repeat the same failure.
 - Tests use Vitest, jsdom and Testing Library (`npm test -w @game-night-pick/frontend`).
 
 ## Mobile app
@@ -137,6 +137,7 @@ Layout:
 - Tests use Jest with the `jest-expo` preset and React Native Testing Library (`npm test -w @game-night-pick/mobile`). Import `describe`, `it` and `expect` from `@jest/globals`. Keep test files out of `src/app/`, because every file there becomes a route.
 - `npm run bundle -w @game-night-pick/mobile` bundles the app for both platforms into `mobile/dist/` (git-ignored), the quickest way to check that every import resolves.
 - `src/db/` holds the on-device SQLite database: the Drizzle schema, the repository functions screens call, and `DatabaseGate`, which runs migrations on start. The tables and the reasons behind them are in [docs/data-model.md](docs/data-model.md). After changing the schema, run `npm run db:generate -w @game-night-pick/mobile` and commit the new migration in `mobile/drizzle/`.
+- `src/lib/api.ts` is the client for the BGG proxy, the only server the app calls, with TanStack Query set up in the root layout. Set its URL in `mobile/.env.local` (copy `mobile/.env.example`) as `EXPO_PUBLIC_API_URL`, the `ApiUrl` output of the SAM stack. Expo inlines `EXPO_PUBLIC_*` variables into the bundle, so never put a secret there. The Stats tab shows whether the server answers `GET /health` until the real stats screen (#35) replaces it.
 - Import app code with the `@/` alias for `mobile/src/`, for example `import { PagePlaceholder } from '@/components/PagePlaceholder'`.
 
 React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
@@ -164,6 +165,8 @@ The main types:
 - `Game`: `CatalogGame & UserGame`, one game in the collection. The app stores it as one row in SQLite.
 - `Duel`: a 1v1 result with the ratings before and after, so the last duel can be undone.
 - `UserProfile`: from the earlier multi-user design; the app keeps settings such as the BGG username in its `settings` table instead.
+
+It also holds the typed API client, `createApiClient`, built on `fetch` alone so the app, the web shell and Node can all use it. Failed requests throw an `ApiError` with the HTTP status, and `shouldRetryRequest` is the TanStack Query retry rule both apps use. Its tests run with Vitest (`npm test -w @game-night-pick/shared`).
 
 The package exports its TypeScript source directly (`"exports": "./src/index.ts"`), so there is no build step; Vite, Metro and esbuild compile it as part of the consuming app.
 
