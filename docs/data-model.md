@@ -27,7 +27,7 @@ Every item also has a `type` attribute naming its entity, so items are easy to t
 | Profile     | `UserProfile` | `USER#<userId>` | `PROFILE`       | `userId`, `displayName?`, `bggUsername?`, `createdAt`                                                                                                   |
 | Import job  | `ImportJob`   | `USER#<userId>` | `IMPORT#<ulid>` | `status`, `bggUsername`, `total`, `imported`, `skipped`, `errors`, `createdAt`, `expiresAt` (#39)                                                       |
 
-The attribute shapes match the types in `@tinder-bgg/shared`. Keys are built only through `backend/src/db/keys.ts`, which rejects a `userId` containing `#` and a `bggId` that isn't a positive integer, so a crafted value can't produce a key inside another user's partition or another entity's key range.
+The attribute shapes match the types in `@game-night-pick/shared`. Keys are built only through `backend/src/db/keys.ts`, which rejects a `userId` containing `#` and a `bggId` that isn't a positive integer, so a crafted value can't produce a key inside another user's partition or another entity's key range.
 
 Duel and import ids are [ULIDs](https://github.com/ulid/spec), so sorting by `SK` sorts by creation time.
 

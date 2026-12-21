@@ -1,4 +1,4 @@
-import type { Game } from '@tinder-bgg/shared';
+import type { Game } from '@game-night-pick/shared';
 
 import { env } from './env';
 

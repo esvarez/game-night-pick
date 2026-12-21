@@ -1,4 +1,4 @@
-import type { CatalogGame, Duel, UserGame, UserProfile } from '@tinder-bgg/shared';
+import type { CatalogGame, Duel, UserGame, UserProfile } from '@game-night-pick/shared';
 
 import type { Key } from './keys';
 
