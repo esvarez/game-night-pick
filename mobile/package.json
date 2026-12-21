@@ -8,7 +8,9 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "jest",
+    "bundle": "expo export --platform android --platform ios --output-dir dist"
   },
   "dependencies": {
     "@game-night-pick/shared": "*",
@@ -28,7 +30,18 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
+    "@react-native/jest-preset": "^0.88.2",
+    "@testing-library/react-native": "^14.1.1",
     "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.17",
     "tailwindcss": "^3.4.19"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    }
   }
 }

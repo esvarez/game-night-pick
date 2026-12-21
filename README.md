@@ -134,6 +134,8 @@ Layout:
 - `src/app/` holds the screens, one file per route ([Expo Router](https://docs.expo.dev/router/introduction/)). `(tabs)/` has the four tabs: Collection, Duel, Ranking and Stats. `add-game.tsx` opens as a modal from the + button on Collection, and `game/[id].tsx` is the game detail. Each screen is a placeholder that names the issue that builds it.
 - `src/components/` holds shared components; keep non-route code out of `src/app/`.
 - Styling uses [NativeWind](https://www.nativewind.dev) 4, so components take Tailwind classes in `className`, including `dark:` variants, which follow the phone's light or dark setting. NativeWind 4 runs on Tailwind CSS 3 (`mobile/tailwind.config.js`), while the web app uses Tailwind 4; NativeWind's Tailwind 4 version (v5) is still a release candidate.
+- Tests use Jest with the `jest-expo` preset and React Native Testing Library (`npm test -w @game-night-pick/mobile`). Import `describe`, `it` and `expect` from `@jest/globals`. Keep test files out of `src/app/`, because every file there becomes a route.
+- `npm run bundle -w @game-night-pick/mobile` bundles the app for both platforms into `mobile/dist/` (git-ignored), the quickest way to check that every import resolves.
 - Import app code with the `@/` alias for `mobile/src/`, for example `import { PagePlaceholder } from '@/components/PagePlaceholder'`.
 
 React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo SDK 58 and React Native 0.88 require. React Native only runs with that exact version, and two copies of React in one monorepo break the app, so bump both together when Expo moves to a new React.
@@ -142,7 +144,7 @@ React is pinned to `19.3.0` in both `mobile/` and `frontend/`, the version Expo 
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
 
-- **Lint, format, typecheck and test:** `npm ci`, then the same scripts as `npm run check`, then a production build of the frontend. Workspaces opt into tests by adding a `test` script.
+- **Lint, format, typecheck and test:** `npm ci`, then the same scripts as `npm run check`, then a production build of the frontend and a JavaScript bundle of the mobile app for Android and iOS. Workspaces opt into tests by adding a `test` script. The step also runs `expo-doctor` on the app; it reports problems without failing the build, since some of its checks call Expo's servers.
 - **Validate SAM template:** runs `sam validate --lint` and `sam build` on `backend/template.yaml`.
 
 ## Shared types
